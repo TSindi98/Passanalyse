@@ -161,7 +161,7 @@ def run_analysis(df, match_info):
     st.markdown("Analyse der Pass-Verbindungen zwischen Spielerpositionen")
     
     # Sidebar Optionen
-    st.sidebar.header("🏟️ Positions-Netzwerk Einstellungen")
+    st.sidebar.header("Positions-Netzwerk Einstellungen")
     
     with st.sidebar.expander("⚙️ Filter-Optionen", expanded=True):
         # Outcome Filter

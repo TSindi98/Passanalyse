@@ -21,47 +21,47 @@ def create_football_field(fig_width=14):
     field_width = 105
     field_height = 68
     
-    # Zeichne das Spielfeld
+    # Zeichne das Spielfeld - BVB Gelb
     ax.add_patch(patches.Rectangle((-field_width/2, -field_height/2), field_width, field_height, 
-                                 fill=True, color='#036602', alpha=0.3))
+                                 fill=True, color='#FDE100', alpha=0.8))
     ax.add_patch(patches.Rectangle((-field_width/2, -field_height/2), field_width, field_height, 
-                                 fill=False, color='white', linewidth=2))
+                                 fill=False, color='black', linewidth=2))
     
     # Mittellinie
-    ax.plot([0, 0], [-field_height/2, field_height/2], 'w-', linewidth=2)
+    ax.plot([0, 0], [-field_height/2, field_height/2], 'k-', linewidth=2)
     
     # Mittelfeldkreis
     center_circle_radius = field_width * 0.095
-    center_circle = patches.Circle((0, 0), center_circle_radius, fill=False, color='white', linewidth=2)
+    center_circle = patches.Circle((0, 0), center_circle_radius, fill=False, color='black', linewidth=2)
     ax.add_patch(center_circle)
     
     # Strafräume
     penalty_area_width = field_width * 0.157
     penalty_area_height = field_height * 0.593
     ax.add_patch(patches.Rectangle((-field_width/2, -penalty_area_height/2), penalty_area_width, penalty_area_height, 
-                                 fill=False, color='white', linewidth=2))
+                                 fill=False, color='black', linewidth=2))
     ax.add_patch(patches.Rectangle((field_width/2 - penalty_area_width, -penalty_area_height/2), 
-                                 penalty_area_width, penalty_area_height, fill=False, color='white', linewidth=2))
+                                 penalty_area_width, penalty_area_height, fill=False, color='black', linewidth=2))
     
     # Torräume
     goal_area_width = field_width * 0.057
     goal_area_height = field_height * 0.294
     ax.add_patch(patches.Rectangle((-field_width/2, -goal_area_height/2), goal_area_width, goal_area_height, 
-                                 fill=False, color='white', linewidth=2))
+                                 fill=False, color='black', linewidth=2))
     ax.add_patch(patches.Rectangle((field_width/2 - goal_area_width, -goal_area_height/2), 
-                                 goal_area_width, goal_area_height, fill=False, color='white', linewidth=2))
+                                 goal_area_width, goal_area_height, fill=False, color='black', linewidth=2))
     
     # Elfmeterpunkte
     penalty_spot_radius = field_width * 0.004
     penalty_spot_left = patches.Circle([-field_width/2 + field_width * 0.105, 0], penalty_spot_radius, 
-                                     fill=True, color='white')
+                                     fill=True, color='black')
     penalty_spot_right = patches.Circle([field_width/2 - field_width * 0.105, 0], penalty_spot_radius, 
-                                      fill=True, color='white')
+                                      fill=True, color='black')
     ax.add_patch(penalty_spot_left)
     ax.add_patch(penalty_spot_right)
     
     # Mittelpunkt
-    center_spot = patches.Circle((0, 0), penalty_spot_radius, fill=True, color='white')
+    center_spot = patches.Circle((0, 0), penalty_spot_radius, fill=True, color='black')
     ax.add_patch(center_spot)
     
     # Achsen konfigurieren

@@ -8,13 +8,193 @@ import os
 sys.path.append(os.path.join(os.path.dirname(__file__), 'modules'))
 
 # Importiere die Module
-from modules import app_coordinates, heatmap, passnetzwerk
+from modules import app_coordinates, heatmap, passnetzwerk, hexbin_plot
 
 st.set_page_config(
     page_title="Fußball Pass-Analyse Dashboard", 
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
+# BVB-Design: Schwarzer Hintergrund mit gelber Schrift
+st.markdown("""
+<style>
+    /* Haupthintergrund */
+    .stApp {
+        background-color: #000000;
+        color: #FDE100;
+    }
+    
+    /* Sidebar */
+    .css-1d391kg {
+        background-color: #1a1a1a;
+    }
+    
+    /* Alle Texte */
+    .stMarkdown, .stText, .stWrite, p, h1, h2, h3, h4, h5, h6, span, div {
+        color: #FDE100 !important;
+    }
+    
+    /* Titel */
+    .main-header {
+        color: #FDE100 !important;
+        font-weight: bold !important;
+    }
+    
+    /* Buttons */
+    .stButton > button {
+        background-color: #000000;
+        color: #FDE100;
+        border: 2px solid #FDE100;
+        font-weight: bold;
+    }
+    
+    .stButton > button:hover {
+        background-color: #FDE100;
+        color: #000000;
+        border: 2px solid #FDE100;
+    }
+    
+    /* Selectboxen */
+    .stSelectbox > div > div {
+        background-color: #1a1a1a;
+        color: #FDE100;
+    }
+    
+    .stSelectbox input {
+        background-color: #1a1a1a !important;
+        color: #FDE100 !important;
+    }
+    
+    /* Multiselect */
+    .stMultiSelect > div > div {
+        background-color: #1a1a1a;
+        color: #FDE100;
+    }
+    
+    /* Multiselect ausgewählte Elemente - dunkelgrau statt rot */
+    .stMultiSelect [data-baseweb="tag"] {
+        background-color: #404040 !important;
+        color: #FDE100 !important;
+        border: 1px solid #FDE100 !important;
+    }
+    
+    /* Multiselect Dropdown */
+    .stMultiSelect [role="listbox"] {
+        background-color: #1a1a1a !important;
+        color: #FDE100 !important;
+    }
+    
+    /* Multiselect Optionen */
+    .stMultiSelect [role="option"] {
+        background-color: #1a1a1a !important;
+        color: #FDE100 !important;
+    }
+    
+    .stMultiSelect [role="option"]:hover {
+        background-color: #404040 !important;
+        color: #FDE100 !important;
+    }
+    
+    /* Metriken */
+    .metric-container {
+        background-color: #1a1a1a;
+        padding: 10px;
+        border-radius: 5px;
+        border: 1px solid #FDE100;
+    }
+    
+    /* Info-Boxen */
+    .stInfo {
+        background-color: #1a1a1a;
+        color: #FDE100;
+        border: 1px solid #FDE100;
+    }
+    
+    /* Success-Boxen */
+    .stSuccess {
+        background-color: #1a4a1a;
+        color: #FDE100;
+        border: 1px solid #FDE100;
+    }
+    
+    /* Warning-Boxen */
+    .stWarning {
+        background-color: #4a4a1a;
+        color: #FDE100;
+        border: 1px solid #FDE100;
+    }
+    
+    /* Error-Boxen */
+    .stError {
+        background-color: #4a1a1a;
+        color: #FDE100;
+        border: 1px solid #FDE100;
+    }
+    
+    /* Sidebar Texte */
+    .sidebar .stMarkdown, .sidebar .stText, .sidebar p, .sidebar h1, .sidebar h2, .sidebar h3 {
+        color: #FDE100 !important;
+    }
+    
+    /* File Uploader */
+    .stFileUploader {
+        background-color: #1a1a1a;
+        border: 1px solid #FDE100;
+    }
+    
+    /* Expander */
+    .streamlit-expanderHeader {
+        background-color: #1a1a1a;
+        color: #FDE100 !important;
+    }
+    
+    /* Checkbox */
+    .stCheckbox {
+        color: #FDE100 !important;
+    }
+    
+    /* Download Button */
+    .stDownloadButton > button {
+        background-color: #000000;
+        color: #FDE100;
+        border: 2px solid #FDE100;
+        font-weight: bold;
+    }
+    
+    .stDownloadButton > button:hover {
+        background-color: #FDE100;
+        color: #000000;
+        border: 2px solid #FDE100;
+    }
+    
+    /* Sidebar Buttons */
+    .css-1kyxreq .stButton > button {
+        background-color: #000000;
+        color: #FDE100;
+        border: 2px solid #FDE100;
+    }
+    
+    /* Specific für ausgewählte Tags in Multiselect */
+    .css-1wa3eu0-placeholder, .css-12jo7m5 {
+        color: #FDE100 !important;
+    }
+    
+    /* Input Fields */
+    .stTextInput > div > div > input {
+        background-color: #1a1a1a !important;
+        color: #FDE100 !important;
+        border: 1px solid #FDE100 !important;
+    }
+    
+    /* Number Input */
+    .stNumberInput > div > div > input {
+        background-color: #1a1a1a !important;
+        color: #FDE100 !important;
+        border: 1px solid #FDE100 !important;
+    }
+</style>
+""", unsafe_allow_html=True)
 
 def load_data_from_json(uploaded_file):
     """
@@ -225,8 +405,8 @@ def filter_matches_by_youth_level(matches, youth_level):
     return filtered_matches
 
 def main():
-    st.title("🏟️ Fußball Pass-Analyse Dashboard")
-    st.markdown("---")
+    st.markdown('<h1 class="main-header">Fußball Pass-Analyse Dashboard</h1>', unsafe_allow_html=True)
+    st.markdown('<hr style="border-color: #FDE100;">', unsafe_allow_html=True)
     
     # Grundlegende Session State für Daten
     if 'df_data' not in st.session_state:
@@ -248,9 +428,10 @@ def main():
     
     # Navigation über Selectbox (ohne Startseite)
     page_options = {
-        "🎯 Koordinaten-Analyse": "koordinaten", 
-        "🔥 Heatmap": "heatmap",
-        "🕸️ Passnetzwerk": "passnetzwerk"
+        "Koordinaten-Analyse": "koordinaten", 
+        "Heatmap": "heatmap",
+        "Passnetzwerk": "passnetzwerk",
+        "Hexbin Plot": "hexbin_plot"
     }
     
     # Nur Analyse-Module in der Hauptnavigation
@@ -264,7 +445,7 @@ def main():
         st.session_state.current_page = page_options[selected_page]
     else:
         # Wenn auf Startseite, zeige Info
-        st.info("🏠 Sie befinden sich auf der Startseite. Wählen Sie ein Analyse-Modul aus der Sidebar oder laden Sie Daten hoch.")
+        st.markdown('<div style="background-color: #1a1a1a; color: #FDE100; padding: 10px; border-radius: 5px; border: 1px solid #FDE100;">🏠 Sie befinden sich auf der Startseite. Wählen Sie ein Analyse-Modul aus der Sidebar oder laden Sie Daten hoch.</div>', unsafe_allow_html=True)
     
     # Dynamische Sidebar basierend auf aktueller Seite
     def setup_sidebar(page):
@@ -429,31 +610,36 @@ def main():
             st.markdown("**Detaillierte Pass-Visualisierung mit umfassenden Filter-Optionen**")
             app_coordinates.run_analysis(st.session_state.df_data, st.session_state.match_info)
         else:
-            st.info("📁 Bitte laden Sie zunächst Daten hoch, um diese Analyse zu verwenden.")
+            st.markdown('<div style="background-color: #1a1a1a; color: #FDE100; padding: 10px; border-radius: 5px; border: 1px solid #FDE100;">📁 Bitte laden Sie zunächst Daten hoch, um diese Analyse zu verwenden.</div>', unsafe_allow_html=True)
     elif st.session_state.current_page == "heatmap":
         if st.session_state.df_data is not None:
             st.markdown("**Visualisierung der Pass-Häufigkeit nach Spielfeld-Bereichen**")
             heatmap.run_analysis(st.session_state.df_data, st.session_state.match_info)
         else:
-            st.info("📁 Bitte laden Sie zunächst Daten hoch, um diese Analyse zu verwenden.")
+            st.markdown('<div style="background-color: #1a1a1a; color: #FDE100; padding: 10px; border-radius: 5px; border: 1px solid #FDE100;">📁 Bitte laden Sie zunächst Daten hoch, um diese Analyse zu verwenden.</div>', unsafe_allow_html=True)
     elif st.session_state.current_page == "passnetzwerk":
         if st.session_state.df_data is not None:
             st.markdown("**Analyse der Spieler-Verbindungen und Pass-Netzwerke**")
             passnetzwerk.run_analysis(st.session_state.df_data, st.session_state.match_info)
         else:
-            st.info("📁 Bitte laden Sie zunächst Daten hoch, um diese Analyse zu verwenden.")
+            st.markdown('<div style="background-color: #1a1a1a; color: #FDE100; padding: 10px; border-radius: 5px; border: 1px solid #FDE100;">📁 Bitte laden Sie zunächst Daten hoch, um diese Analyse zu verwenden.</div>', unsafe_allow_html=True)
+    elif st.session_state.current_page == "hexbin_plot":
+        if st.session_state.df_data is not None:
+            hexbin_plot.run_analysis(st.session_state.df_data, st.session_state.match_info)
+        else:
+            st.markdown('<div style="background-color: #1a1a1a; color: #FDE100; padding: 10px; border-radius: 5px; border: 1px solid #FDE100;">📁 Bitte laden Sie zunächst Daten hoch, um diese Analyse zu verwenden.</div>', unsafe_allow_html=True)
 
 def show_startseite():
-    st.header("👋 Willkommen zum Fußball Pass-Analyse Dashboard!")
-    st.markdown("---")
+    st.markdown('<h2 style="color: #FDE100;">Willkommen zum Fußball Pass-Analyse Dashboard!</h2>', unsafe_allow_html=True)
+    st.markdown('<hr style="border-color: #FDE100;">', unsafe_allow_html=True)
     
     # Zeige bereits geladene Daten, falls vorhanden
     if st.session_state.df_data is not None and st.session_state.match_info is not None:
-        st.success("✅ Daten bereits geladen!")
+        st.success("Daten bereits geladen!")
         
         # Erweiterte Match-Auswahl wenn mehrere verfügbar
         if len(st.session_state.available_matches) > 1:
-            st.subheader("🎯 Erweiterte Match-Auswahl")
+            st.subheader("Erweiterte Match-Auswahl")
             
             # Jugend-Filter
             available_youth_levels = get_available_youth_levels()
@@ -584,7 +770,7 @@ def show_startseite():
         st.metric("Geladene Pass-Events", len(st.session_state.df_data))
         
         st.markdown("---")
-        st.info("🚀 **Bereit für die Analyse!** Wählen Sie ein Analyse-Modul aus der Navigation oben.")
+        st.markdown('<div style="background-color: #1a1a1a; color: #FDE100; padding: 10px; border-radius: 5px; border: 1px solid #FDE100;">🚀 <strong>Bereit für die Analyse!</strong> Wählen Sie ein Analyse-Modul aus der Navigation oben.</div>', unsafe_allow_html=True)
         
         # Button zur Analyse - immer verfügbar wenn Daten geladen sind
         col1, col2, col3 = st.columns([1, 1, 1])
@@ -596,7 +782,7 @@ def show_startseite():
         # Option für neue Daten
         st.markdown("---")
         with st.expander("🔄 Neue Daten laden"):
-            st.warning("⚠️ Das Laden neuer Daten überschreibt die aktuell geladenen Daten.")
+            st.markdown('<div style="background-color: #4a4a1a; color: #FDE100; padding: 10px; border-radius: 5px; border: 1px solid #FDE100;">⚠️ Das Laden neuer Daten überschreibt die aktuell geladenen Daten.</div>', unsafe_allow_html=True)
             show_upload_section()
     else:
         # Keine Daten geladen - zeige Upload-Bereich
@@ -624,14 +810,14 @@ def show_startseite():
         - Netzwerk-Metriken (Dichte, Zentralität, Clustering)
         - Pass-Matrix Visualisierung
         
-        ## 🚀 So funktioniert's:
+        ## So funktioniert's:
         
-        1. **📁 JSON-Datei hochladen** - Laden Sie Ihre Pass-Daten hoch
-        2. **🎯 Match auswählen** - Wählen Sie das zu analysierende Spiel
-        3. **📊 Analysieren** - Nutzen Sie die verschiedenen Module für Ihre Auswertung
-        4. **🎛️ Filtern** - Passen Sie die Analysen mit den verfügbaren Filtern an
+        1. **JSON-Datei hochladen** - Laden Sie Ihre Pass-Daten hoch
+        2. **Match auswählen** - Wählen Sie das zu analysierende Spiel
+        3. **Analysieren** - Nutzen Sie die verschiedenen Module für Ihre Auswertung
+        4. **Filtern** - Passen Sie die Analysen mit den verfügbaren Filtern an
         
-        ## 📋 Unterstützte Datenformate:
+        ## Unterstützte Datenformate:
         
         Das Dashboard erwartet JSON-Dateien mit Event-Daten in folgendem Format:
         ```json
@@ -651,7 +837,7 @@ def show_startseite():
 
 def show_upload_section():
     """Zeigt den Upload-Bereich für JSON-Dateien"""
-    st.subheader("📁 Daten-Upload")
+    st.markdown('<h3 style="color: #FDE100;">📁 Daten-Upload</h3>', unsafe_allow_html=True)
     
     uploaded_json = st.file_uploader(
         "JSON-Datei mit Pass-Daten auswählen", 
@@ -671,7 +857,7 @@ def show_upload_section():
             st.success("✅ JSON-Datei erfolgreich geladen!")
             
             # Match-Auswahl
-            st.subheader("🎯 Match-Auswahl")
+            st.markdown('<h3 style="color: #FDE100;">🎯 Match-Auswahl</h3>', unsafe_allow_html=True)
             
             # Erstelle Optionen mit lesbaren Namen
             match_options = create_match_options_dict(matches)

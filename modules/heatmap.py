@@ -29,10 +29,10 @@ def run_analysis(df, match_info):
     
     # Sidebar für Filter
     st.sidebar.markdown("---")
-    st.sidebar.header("🔥 Heatmap-Optionen")
+    st.sidebar.header("Heatmap-Optionen")
     
     # Filter-Optionen
-    with st.sidebar.expander("⚙️ Heatmap-Einstellungen", expanded=True):
+    with st.sidebar.expander("Heatmap-Einstellungen", expanded=True):
         # Outcome Filter
         outcomes = sorted(df['outcome'].dropna().unique())
         selected_outcomes = st.multiselect(
@@ -150,7 +150,7 @@ def run_analysis(df, match_info):
     
     # === HEATMAP ERSTELLEN ===
     if len(df_filtered) > 0:
-        st.subheader("🔥 Pass-Startpositionen Heatmap")
+        st.subheader("Pass-Startpositionen Heatmap")
         
         # Erstelle das Spielfeld
         fig, ax = create_football_field()
